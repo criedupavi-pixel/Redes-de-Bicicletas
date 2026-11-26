@@ -1,0 +1,131 @@
+{
+  "info": {
+    "name": "Red de Bicicletas - Autenticación JWT y API Protegida",
+    "_postman_id": "b1c2d3e4-f5a6-7890-bcde-f12345678901",
+    "description": "Colección para probar los criterios 9 y 10: acceso sin token (error 401), autenticación con credenciales válidas para obtener JWT, y acceso autorizado a /api/bicicletas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "jwt_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET Bicicletas SIN Token (Error 401 - Criterio 10)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/bicicletas",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bicicletas"]
+        }
+      }
+    },
+    {
+      "name": "2. POST Autenticar Usuario - Credenciales Incorrectas (Error 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"usuario@ejemplo.com\",\n  \"password\": \"clave_incorrecta\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/authenticate",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "authenticate"]
+        }
+      }
+    },
+    {
+      "name": "3. POST Autenticar Usuario - Credenciales Correctas (Obtiene Token - Criterio 9)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const jsonData = pm.response.json();",
+              "if (jsonData.data && jsonData.data.token) {",
+              "    pm.collectionVariables.set('jwt_token', jsonData.data.token);",
+              "    console.log('Token JWT guardado automáticamente:', jsonData.data.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"usuario@ejemplo.com\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/authenticate",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "authenticate"]
+        }
+      }
+    },
+    {
+      "name": "4. GET Bicicletas CON Token JWT Válido (Criterio 10)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-access-token",
+            "value": "{{jwt_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/bicicletas",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bicicletas"]
+        }
+      }
+    },
+    {
+      "name": "5. POST Crear Bicicleta CON Token JWT Válido (Criterio 10)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-access-token",
+            "value": "{{jwt_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": 10,\n  \"color\": \"Negro\",\n  \"modelo\": \"Ruta\",\n  \"lat\": 14.0850,\n  \"lng\": -87.1950\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bicicletas/create",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bicicletas", "create"]
+        }
+      }
+    }
+  ]
+}
